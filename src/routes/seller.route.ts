@@ -13,8 +13,8 @@ export const SellerRoute = (
 ) => {
     app.register((route) => {
         route.get("/stores",{preHandler:userContext},sellerStoreController.getStoreBySellerId.bind(sellerStoreController))
-        route.get<{Params: { id: string}}>("stores/:id",{preHandler:userContext},sellerStoreController.getStoreByStoreIdAndSellerId.bind(sellerStoreController))
-        route.patch<{Body: StoreSettingUpdate}>("stores",{preHandler:[userContext,sellerContextHook(storeService)]},sellerStoreController.updateByStoreIdAndSellerId.bind(sellerStoreController))
+        route.get<{Params: { id: string}}>("/stores/:id",{preHandler:userContext},sellerStoreController.getStoreByStoreIdAndSellerId.bind(sellerStoreController))
+        route.patch<{Body: StoreSettingUpdate}>("/stores",{preHandler:[userContext,sellerContextHook(storeService)]},sellerStoreController.updateByStoreIdAndSellerId.bind(sellerStoreController))
         route.get("/settings/shipping",{preHandler:[userContext,sellerContextHook(storeService)]},sellerStoreController.getShippingSettingsBySellerId.bind(sellerStoreController))
         route.patch<{Body: SellerShippingSettings}>("/settings/shipping",{preHandler:[userContext,sellerContextHook(storeService)]},sellerStoreController.updateShippingSettingsBySellerId.bind(sellerStoreController))
         route.get("/store/policies",{preHandler:[userContext,sellerContextHook(storeService)]}, sellerStoreController.getStorePolicies.bind(sellerStoreController))
