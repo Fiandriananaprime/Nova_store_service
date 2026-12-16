@@ -17,7 +17,11 @@ const getClient = async () => {
       const packageDefinition = await protoLoader.load(protoPath);
       const grpcObject = grpc.loadPackageDefinition(packageDefinition);
       const sellerPackage = grpcObject["seller"] as any;
-      const address = process.env["ADMIN_GRPC_ADDRESS"] || "localhost:50052";
+      const isProduction = process.env["NODE_ENV"] === "production";
+      const address = process.env["ADMIN_GRPC_ADDRESS"] || (isProduction ? "" : "localhost:50052");
+      if (!address) {
+        throw new Error("ADMIN_GRPC_ADDRESS is required in production");
+      }
 
       let credentials: grpc.ChannelCredentials;
       if (process.env["NODE_ENV"] === "production") {
