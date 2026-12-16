@@ -3,6 +3,49 @@ import type { CategoryDetail } from "../types/category.js";
 
 export class CategoryRepository {
 
+    async findAllAdminCategories() {
+        return prisma.category.findMany({
+            orderBy: [{ parentId: "asc" }, { name: "asc" }],
+            include: { specs: true },
+        });
+    }
+
+    async findCategoryParent(id: string) {
+        return prisma.category.findUnique({
+            where: { id },
+            select: { id: true, parentId: true, isActive: true },
+        });
+    }
+
+    async createCategory(data: { name: string; parentId?: string | null; isActive?: boolean }) {
+        return prisma.category.create({
+            data: {
+                name: data.name,
+                parentId: data.parentId ?? null,
+                isActive: data.isActive ?? true,
+            },
+            include: { specs: true },
+        });
+    }
+
+    async updateCategory(
+        id: string,
+        data: { name?: string; parentId?: string | null; isActive?: boolean },
+    ) {
+        return prisma.category.update({
+            where: { id },
+            data,
+            include: { specs: true },
+        });
+    }
+
+    async deactivateCategory(id: string) {
+        return prisma.category.update({
+            where: { id },
+            data: { isActive: false },
+        });
+    }
+
     async findAllCategories() {
         const categories = await prisma.category.findMany({
             where: { isActive: true },

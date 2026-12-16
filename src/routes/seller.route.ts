@@ -19,5 +19,28 @@ export const SellerRoute = (
         route.patch<{Body: SellerShippingSettings}>("/settings/shipping",{preHandler:[userContext,sellerContextHook(storeService)]},sellerStoreController.updateShippingSettingsBySellerId.bind(sellerStoreController))
         route.get("/store/policies",{preHandler:[userContext,sellerContextHook(storeService)]}, sellerStoreController.getStorePolicies.bind(sellerStoreController))
         route.patch<{Body: StorePolicies}>("/store/policies",{preHandler:[userContext,sellerContextHook(storeService)]}, sellerStoreController.updateStorePolicies.bind(sellerStoreController))
+        route.get<{ Querystring: { page?: number; limit?: number } }>("/followers", {
+            preHandler: [userContext, sellerContextHook(storeService)],
+            schema: {
+                querystring: {
+                    type: "object",
+                    additionalProperties: false,
+                    properties: {
+                        page: { type: "integer", minimum: 1 },
+                        limit: { type: "integer", minimum: 1, maximum: 100 },
+                    },
+                },
+            },
+        }, sellerStoreController.getFollowers.bind(sellerStoreController))
+        route.get<{ Params: { id: string } }>("/followers/:id", {
+            preHandler: [userContext, sellerContextHook(storeService)],
+            schema: {
+                params: {
+                    type: "object",
+                    required: ["id"],
+                    properties: { id: { type: "string", format: "uuid" } },
+                },
+            },
+        }, sellerStoreController.getFollower.bind(sellerStoreController))
     },option)
     }

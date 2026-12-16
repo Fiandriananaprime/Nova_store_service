@@ -2,6 +2,7 @@ import type { FastifyInstance } from "fastify";
 import type { SellerProvisioningController } from "../controller/seller-provisioning.controller.js";
 import { requireInternalServiceAuth } from "../middleware/internalServiceAuth.js";
 import type { SellerStoreProvisioning } from "../types/seller-provisioning.js";
+import type { StoreService } from "../service/store.service.js";
 
 const sellerStoreProvisioningSchema = {
     body: {
@@ -22,6 +23,7 @@ const sellerStoreProvisioningSchema = {
 export const internalRoutes = (
     app: FastifyInstance,
     controller: SellerProvisioningController,
+    storeService: StoreService,
     options: { prefix: string },
 ) => {
     app.register((router) => {
@@ -29,6 +31,28 @@ export const internalRoutes = (
             "/seller-provisioning/stores",
             { schema: sellerStoreProvisioningSchema, preHandler: requireInternalServiceAuth },
             controller.provision.bind(controller),
+        );
+        router.get<{ Params: { storeId: string }; Querystring: { userId: string } }>(
+            "/stores/:storeId/ownership",
+            {
+                schema: {
+                    params: {
+                        type: "object",
+                        required: ["storeId"],
+                        properties: { storeId: { type: "string", format: "uuid" } },
+                    },
+                    querystring: {
+                        type: "object",
+                        required: ["userId"],
+                        additionalProperties: false,
+                        properties: { userId: { type: "string", format: "uuid" } },
+                    },
+                },
+                preHandler: requireInternalServiceAuth,
+            },
+            async (request) => ({
+                owned: await storeService.isStoreOwnedBySeller(request.params.storeId, request.query.userId),
+            }),
         );
     }, options);
 };

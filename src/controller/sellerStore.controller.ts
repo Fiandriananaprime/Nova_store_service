@@ -72,5 +72,21 @@ export class SellerStoreController {
         const updatedPolicies = await this.sellerService.updateStorePolicies(storeId, sellerId, updateData);
         return reply.status(200).send(updatedPolicies);
     }
+
+    async getFollowers(request: FastifyRequest<{ Querystring: { page?: number; limit?: number } }>, reply: FastifyReply) {
+        const storeId = request.storeId;
+        if (!request.userId || !storeId) return reply.code(401).send({ error: "Unauthorized" });
+        return reply.send(await this.storeService.listStoreFollowers(
+            storeId,
+            request.query.page ?? 1,
+            request.query.limit ?? 20,
+        ));
+    }
+
+    async getFollower(request: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) {
+        const storeId = request.storeId;
+        if (!request.userId || !storeId) return reply.code(401).send({ error: "Unauthorized" });
+        return reply.send(await this.storeService.getStoreFollower(storeId, request.params.id));
+    }
         
 }

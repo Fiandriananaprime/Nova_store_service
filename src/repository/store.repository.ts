@@ -8,6 +8,81 @@ import  { Prisma } from "../generated/prisma/index.js";
 
 export class StoreRepository {
 
+    async findAdminStores(filters: { page: number; limit: number; search?: string }) {
+      const search = filters.search?.trim();
+      const where: Prisma.StoreWhereInput = search
+        ? {
+            OR: [
+              { name: { contains: search, mode: "insensitive" } },
+              { email: { contains: search, mode: "insensitive" } },
+              { location: { contains: search, mode: "insensitive" } },
+            ],
+          }
+        : {};
+      const [stores, total] = await prisma.$transaction([
+        prisma.store.findMany({
+          where,
+          orderBy: { createdAt: "desc" },
+          skip: (filters.page - 1) * filters.limit,
+          take: filters.limit,
+          select: {
+            id: true,
+            userId: true,
+            name: true,
+            slug: true,
+            verified: true,
+            rating: true,
+            reviewsCount: true,
+            productsCount: true,
+            location: true,
+            createdAt: true,
+          },
+        }),
+        prisma.store.count({ where }),
+      ]);
+      return {
+        data: stores.map((store) => ({ ...store, rating: Number(store.rating) })),
+        meta: {
+          page: filters.page,
+          limit: filters.limit,
+          total,
+          totalPages: total === 0 ? 0 : Math.ceil(total / filters.limit),
+        },
+      };
+    }
+
+    async findAdminStore(id: string) {
+      const store = await prisma.store.findUnique({
+        where: { id },
+        include: { policy: true, shippingSettings: true },
+      });
+      return store ? { ...store, rating: Number(store.rating) } : null;
+    }
+
+    async findStoreFollowers(storeId: string, page: number, limit: number) {
+      const [data, total] = await prisma.$transaction([
+        prisma.storeFollower.findMany({
+          where: { storeId },
+          orderBy: { createdAt: "desc" },
+          skip: (page - 1) * limit,
+          take: limit,
+          select: { userId: true, createdAt: true },
+        }),
+        prisma.storeFollower.count({ where: { storeId } }),
+      ]);
+      return {
+        data,
+        meta: { page, limit, total, totalPages: total === 0 ? 0 : Math.ceil(total / limit) },
+      };
+    }
+
+    async findStoreFollower(storeId: string, userId: string) {
+      return prisma.storeFollower.findUnique({
+        where: { storeId_userId: { storeId, userId } },
+        select: { userId: true, createdAt: true },
+      });
+    }
+
     async isStoreOwnedBySeller(storeId: string, userId: string): Promise<boolean> {
       const store = await prisma.store.findFirst({
         where: { id: storeId, userId },
