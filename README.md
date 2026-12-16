@@ -2,7 +2,7 @@
 
 Storefront, seller-store, and store-category service. Built with Node.js, TypeScript, Fastify, Prisma, PostgreSQL, and gRPC.
 
-## Core responsibilities
+## Responsibilities
 
 - Store discovery, details, and featured-store listing.
 - Store follow/unfollow operations.
