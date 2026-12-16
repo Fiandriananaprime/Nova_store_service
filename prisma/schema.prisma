@@ -46,6 +46,31 @@ enum SpecType {
   MULTI_SELECT
 }
 
+enum BusinessType {
+  individual
+  company
+}
+
+enum ReturnShippingPayer {
+  seller_if_defective
+  always_seller
+  always_buyer
+}
+
+model SellerShippingSettings {
+  storeId              String              @id @map("store_id")
+  zone1                Decimal             @default(0) @db.Decimal(12, 2)
+  zone2                Decimal             @default(0) @db.Decimal(12, 2)
+  zone3                Decimal             @default(0) @db.Decimal(12, 2)
+  freeShippingThreshold Decimal?            @map("free_shipping_threshold") @db.Decimal(12, 2)
+  processingHours      Int                 @default(0) @map("processing_hours")
+  returnWindowDays     Int                 @default(0) @map("return_window_days")
+  returnShippingPayer  ReturnShippingPayer @default(seller_if_defective) @map("return_shipping_payer")
+
+  store                Store               @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@map("seller_shipping_settings")
+}
 model Category {
   id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   name      String
@@ -74,14 +99,15 @@ model Store {
   rating         Decimal  @default(0) @db.Decimal(3, 2)
   reviewsCount   Int      @default(0) @map("reviews_count")
   productsCount  Int      @default(0) @map("products_count")
-  location       String?
+  location       String
   followersCount Int      @default(0) @map("followers_count")
   description    String?
-  phone          String?  @db.VarChar(30)
-  email          String?  @db.VarChar(255)
+  phone          String  @db.VarChar(30)
+  email          String  @db.VarChar(255)
   website        String?
+  businessType   BusinessType @map("business_type")
   vacationMode   Boolean  @default(false) @map("vacation_mode")
-  businessHours  Json     @default("{}") @map("business_hours")
+  businessHours Json @default("{\"monday\":{\"open\":\"08:00\",\"close\":\"16:00\",\"closed\":false},\"tuesday\":{\"open\":\"08:00\",\"close\":\"16:00\",\"closed\":false},\"wednesday\":{\"open\":\"08:00\",\"close\":\"16:00\",\"closed\":false},\"thursday\":{\"open\":\"08:00\",\"close\":\"16:00\",\"closed\":false},\"friday\":{\"open\":\"08:00\",\"close\":\"16:00\",\"closed\":false},\"saturday\":{\"open\":\"08:00\",\"close\":\"16:00\",\"closed\":false},\"sunday\":{\"open\":\"08:00\",\"close\":\"16:00\",\"closed\":false}}") @map("business_hours")
   socialLinks    Json     @default("{}") @map("social_links")
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
@@ -89,6 +115,7 @@ model Store {
   policy StorePolicy?
   followers StoreFollower[]
   featured FeaturedStore[]
+  shippingSettings SellerShippingSettings?
   @@index([verified, location], map: "idx_stores_verified_location")
   @@map("stores")
 }

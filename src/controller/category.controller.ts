@@ -16,4 +16,29 @@ export class CategoryController {
         const category = await this.categoryService.getCategoryById(categoryId);
         return reply.status(200).send(category);
     }
+
+    async findAllAdminCategories(_request: FastifyRequest, reply: FastifyReply) {
+        return reply.status(200).send(await this.categoryService.findAllAdminCategories());
+    }
+
+    async createCategory(
+        request: FastifyRequest<{ Body: { name: string; parentId?: string | null; isActive?: boolean } }>,
+        reply: FastifyReply,
+    ) {
+        return reply.status(201).send(await this.categoryService.createCategory(request.body));
+    }
+
+    async updateCategory(
+        request: FastifyRequest<{
+            Params: { id: string };
+            Body: { name?: string; parentId?: string | null; isActive?: boolean };
+        }>,
+        reply: FastifyReply,
+    ) {
+        return reply.status(200).send(await this.categoryService.updateCategory(request.params.id, request.body));
+    }
+
+    async deactivateCategory(request: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) {
+        return reply.status(200).send(await this.categoryService.deactivateCategory(request.params.id));
+    }
 }

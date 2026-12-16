@@ -1,3 +1,6 @@
+import type { Decimal } from "@prisma/client/runtime/client";
+import type { Prisma } from "../generated/prisma/index.js";
+
 export type GetAllProductsQueryParams = {
     page: number,
     limit: number,
@@ -21,7 +24,7 @@ export type BusinessHours = {
   sunday?: BusinessDay;
 };
 
-export type StoreSummary = {
+export interface StoreSummary  {
   id: string;
   name: string;
   slug: string;
@@ -32,17 +35,9 @@ export type StoreSummary = {
   productsCount: number;
 };
 
-export type Store = {
-  id: string;
+export interface Store extends StoreSummary {
   userId: string;
-  name: string;
-  slug: string;
-  logoUrl: string | null;
   coverUrl: string | null;
-  verified: boolean;
-  rating: number;
-  reviewsCount: number;
-  productsCount: number;
   location: string | null;
   joinedYear: string;
   followersCount: number;
@@ -55,3 +50,58 @@ export type Store = {
     website: string | null;
   };
 };
+
+export interface StoreSettings {
+  id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  logoUrl: string | null;
+  coverUrl: string | null;
+  location: string;
+  phone: string;
+  email: string;
+  businessType?: 'individual' | 'company' ;
+  taxId?: string ;
+  registrationNumber?: string;
+  vacationMode: boolean;
+  businessHours: BusinessHours;
+  socialLinks: Prisma.JsonValue;
+  policies: StorePolicies | null;
+}
+
+export interface StorePolicies {
+  returnPolicy: string;
+  refundPolicy: string;
+  cancellationPolicy: string;
+  privacyPolicy: string;
+}
+
+export interface StoreSettingUpdate {
+  name?: string;
+  slug?: string;
+  description?: string;
+  logoUrl?: string | null;
+  coverUrl?: string | null;
+  location?: string;
+  phone?: string;
+  email?: string;
+  vacationMode?: boolean;
+  businessHours?: BusinessHours;
+  socialLinks?: Prisma.JsonValue;
+}
+
+export type ReturnShippingPayer =
+  | 'seller_if_defective'
+  | 'always_seller'
+  | 'always_buyer';
+
+export interface SellerShippingSettings {
+  zone1: Decimal;
+  zone2: Decimal;
+  zone3: Decimal;
+  freeShippingThreshold?: Decimal | null;
+  processingHours: number;
+  returnWindowDays: number;
+  returnShippingPayer: ReturnShippingPayer;
+}
