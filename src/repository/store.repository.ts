@@ -8,6 +8,39 @@ import  { Prisma } from "../generated/prisma/index.js";
 
 export class StoreRepository {
 
+    async isStoreOwnedBySeller(storeId: string, userId: string): Promise<boolean> {
+      const store = await prisma.store.findFirst({
+        where: { id: storeId, userId },
+        select: { id: true },
+      });
+      return store !== null;
+    }
+
+    async getSellerDetailsForGrpc(userId: string) {
+      const stores = await prisma.store.findMany({
+        where: { userId },
+        select: {
+          name: true,
+          description: true,
+          productsCount: true,
+          rating: true,
+          reviewsCount: true,
+          createdAt: true,
+        },
+        orderBy: { createdAt: "asc" },
+      });
+
+      return stores.map((store) => ({
+        storeName: store.name,
+        storeDescription: store.description ?? "",
+        productCount: store.productsCount,
+        totalSales: 0,
+        rating: Number(store.rating),
+        totalReviews: store.reviewsCount,
+        createdAt: store.createdAt.toISOString(),
+      }));
+    }
+
     async getFollowedStores(userId: string): Promise<Store[]> {
       const followedStores = await prisma.storeFollower.findMany({
         where: { userId },

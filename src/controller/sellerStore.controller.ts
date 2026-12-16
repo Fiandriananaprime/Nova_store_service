@@ -43,15 +43,15 @@ export class SellerStoreController {
         const sellerId = request.userId;
         const storeId = request.storeId;
         if(!sellerId || !storeId) return reply.code(401).send({ error: "Unauthorized" })
-        const shippingSettings = await this.sellerService.getShippingSettingsBySellerId(sellerId,storeId);
+        const shippingSettings = await this.sellerService.getShippingSettingsBySellerId(storeId,sellerId);
         return reply.status(200).send(shippingSettings);
     }
 
-    async updateShippingSettingsBySellerId(request: FastifyRequest<{Params:{id: string},Body: SellerShippingSettings}>,reply: FastifyReply){
+    async updateShippingSettingsBySellerId(request: FastifyRequest<{Body: SellerShippingSettings}>,reply: FastifyReply){
         const sellerId = request.userId;
-        const storeId= request.params.id;
+        const storeId = request.storeId;
         const updateData = request.body;
-        if(!sellerId) return reply.code(401).send({ error: "Unauthorized" })
+        if(!sellerId || !storeId) return reply.code(401).send({ error: "Unauthorized" })
         const updatedSettings = await this.sellerService.updateShippingSettingsBySellerId(storeId,sellerId,updateData);
         return reply.status(200).send(updatedSettings);
     }

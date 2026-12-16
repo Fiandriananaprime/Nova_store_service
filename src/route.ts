@@ -10,6 +10,10 @@ import { SellerStoreController } from "./controller/sellerStore.controller.js";
 import { SellerRoute } from "./routes/seller.route.js";
 import { SellerRepository } from "./repository/seller.repository.js";
 import { SellerService } from "./service/seller.service.js";
+import { SellerProvisioningRepository } from "./repository/seller-provisioning.repository.js";
+import { SellerProvisioningService } from "./service/seller-provisioning.service.js";
+import { SellerProvisioningController } from "./controller/seller-provisioning.controller.js";
+import { internalRoutes } from "./routes/internal.route.js";
 
 export const routes = (app: FastifyInstance) => {
     //Dependencies
@@ -21,12 +25,16 @@ export const routes = (app: FastifyInstance) => {
     const storeService = new StoreService(storeRepository);
     const categoryService = new CategoryService(categoryRepository);
     const sellerService = new SellerService(sellerRepository);
+    const sellerProvisioningRepository = new SellerProvisioningRepository();
+    const sellerProvisioningService = new SellerProvisioningService(sellerProvisioningRepository);
 
     //Controller
     const storeController = new StoreController(storeService);
     const categoryController = new CategoryController(categoryService);
     const sellerController = new SellerStoreController(storeService, sellerService);
+    const sellerProvisioningController = new SellerProvisioningController(sellerProvisioningService);
 
     StoreRoute(app,storeController,categoryController,{prefix: "/api"})
     SellerRoute(app,sellerController,storeService,{prefix:"/api/seller"})
+    internalRoutes(app, sellerProvisioningController, { prefix: "/internal" });
 };

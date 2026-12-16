@@ -7,25 +7,36 @@ export const requireStore = async (
   reply: FastifyReply,
   storeService: StoreService
 ): Promise<void> => {
-  const storeId = request.headers['x-store-id'];
+  const storeIdHeader = request.headers['x-store-id'];
   const sellerId = request.userId;
+  const role = request.headers['x-user-role'];
 
-  if (!storeId || Array.isArray(storeId)) {
-    return reply.code(400).send({
+  if (role !== 'seller' && role !== 'SELLER') {
+    reply.code(403).send({
+      error: 'FORBIDDEN',
+      message: 'A seller account is required.',
+    });
+    return;
+  }
+
+  if (typeof storeIdHeader !== 'string' || !storeIdHeader) {
+    reply.code(400).send({
       error: 'STORE_ID_REQUIRED',
       message: 'The X-Store-Id header is required.',
     });
+    return;
   }
 
   if (!sellerId) {
-    return reply.code(401).send({
+    reply.code(401).send({
       error: 'UNAUTHORIZED',
       message: 'Authentication is required.',
     });
+    return;
   }
 
   const store = await storeService.findStoreByIdAndSellerId(
-    storeId,
+    storeIdHeader,
     sellerId,
   );
 
