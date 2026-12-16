@@ -18,11 +18,24 @@ const getClient = async () => {
       const grpcObject = grpc.loadPackageDefinition(packageDefinition);
       const sellerPackage = grpcObject["seller"] as any;
       const address = process.env["ADMIN_GRPC_ADDRESS"] || "localhost:50052";
-      return new sellerPackage.SellerBusinessService(
-        address,
-        grpc.credentials.createInsecure(),
-      );
-    })();
+
+      let credentials: grpc.ChannelCredentials;
+      if (process.env["NODE_ENV"] === "production") {
+        const rootCertificate = process.env["ADMIN_GRPC_ROOT_CERT_BASE64"] ?? "";
+        if (!rootCertificate) {
+          throw new Error("ADMIN_GRPC_ROOT_CERT_BASE64 is required in production");
+        }
+        credentials = grpc.credentials.createSsl(Buffer.from(rootCertificate, "base64"));
+      } else {
+        credentials = grpc.credentials.createInsecure();
+      }
+
+      return new sellerPackage.SellerBusinessService(address, credentials);
+    })().catch((error) => {
+      // Allow a later retry after configuration is corrected.
+      clientPromise = undefined;
+      throw error;
+    });
   }
 
   return clientPromise;
@@ -31,11 +44,19 @@ const getClient = async () => {
 export const getSellerBusinessDetails = async (
   sellerId: string,
 ): Promise<SellerBusinessDetails> => {
+  const token = process.env["INTERNAL_SERVICE_TOKEN"] ?? "";
+  if (Buffer.byteLength(token, "utf8") < 32) {
+    throw new Error("INTERNAL_SERVICE_TOKEN must contain at least 32 bytes for Admin gRPC calls");
+  }
+
   const client = await getClient();
+  const metadata = new grpc.Metadata();
+  metadata.set("x-internal-service-token", token);
 
   return new Promise((resolve, reject) => {
     client.GetSellerBusinessDetails(
       { sellerId },
+      metadata,
       (error: grpc.ServiceError | null, response: SellerBusinessDetails) => {
         if (error) return reject(error);
         resolve(response);
