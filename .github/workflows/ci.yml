@@ -41,5 +41,6 @@ jobs:
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - run: npx prisma migrate deploy --config=prisma7.config.ts
+      - run: npx prisma migrate diff --from-config-datasource --to-schema=prisma/schema.prisma --script --exit-code --config=prisma7.config.ts
       - run: npm run build
       - run: npm run test:run --if-present
