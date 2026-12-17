@@ -1,6 +1,6 @@
 {
   "name": "nova_store_service",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "Store management microservice for NovaMarket, built with TypeScript, Fastify, Prisma, and PostgreSQL.",
   "main": "server.js",
   "type": "module",
