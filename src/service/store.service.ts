@@ -60,6 +60,12 @@ export class StoreService {
         return this.storeRepository.isStoreOwnedBySeller(storeId, sellerId);
     }
 
+    async getStoreIdBySellerId(sellerId: string): Promise<string> {
+        const storeId = await this.storeRepository.findStoreIdByUserId(sellerId);
+        if (!storeId) throw new StoreNotFoundError();
+        return storeId;
+    }
+
     async findStoreById(id: string, userId: string | null,role:role) : Promise<Store | StoreSettings>{
         const store = await this.storeRepository.getStoreById(id,userId,role);
 

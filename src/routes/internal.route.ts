@@ -32,6 +32,23 @@ export const internalRoutes = (
             { schema: sellerStoreProvisioningSchema, preHandler: requireInternalServiceAuth },
             controller.provision.bind(controller),
         );
+        router.get<{ Params: { userId: string } }>(
+            "/users/:userId/store",
+            {
+                schema: {
+                    params: {
+                        type: "object",
+                        required: ["userId"],
+                        additionalProperties: false,
+                        properties: { userId: { type: "string", format: "uuid" } },
+                    },
+                },
+                preHandler: requireInternalServiceAuth,
+            },
+            async (request) => ({
+                storeId: await storeService.getStoreIdBySellerId(request.params.userId),
+            }),
+        );
         router.get<{ Params: { storeId: string }; Querystring: { userId: string } }>(
             "/stores/:storeId/ownership",
             {

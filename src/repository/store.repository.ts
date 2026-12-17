@@ -359,6 +359,15 @@ export class StoreRepository {
       });
     }
 
+    async findStoreIdByUserId(userId: string): Promise<string | null> {
+      const store = await prisma.store.findFirst({
+        where: { userId },
+        select: { id: true },
+        orderBy: { createdAt: "asc" },
+      });
+      return store?.id ?? null;
+    }
+
     async getStoreBySellerId(sellerId: string): Promise<StoreSummary[]> {
       const stores = await prisma.store.findMany({ where: { userId: sellerId }});
       return stores.map(store => ({
