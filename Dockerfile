@@ -15,7 +15,7 @@ RUN --mount=type=cache,target=/root/.npm \
 COPY prisma ./prisma
 COPY prisma7.config.ts ./
 
-RUN npx prisma generate
+RUN npx prisma generate --config=prisma7.config.ts
 
 COPY src ./src
 COPY tsconfig.json ./
@@ -48,4 +48,4 @@ COPY --from=build /app/src/generated/prisma ./dist/generated/prisma
 
 EXPOSE 3004
 
-CMD ["sh", "-c", "npx prisma db push --skip-generate --schema=prisma/schema.prisma && exec node dist/server.js"]
+CMD ["sh", "-c", "npx prisma migrate deploy --config=prisma7.config.ts && exec node dist/server.js"]
