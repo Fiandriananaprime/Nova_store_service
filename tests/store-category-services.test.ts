@@ -34,6 +34,7 @@ function makeStoreService(overrides: Record<string, unknown> = {}) {
     followStore: vi.fn(async () => undefined),
     unfollowStore: vi.fn(async () => undefined),
     getStoreBySellerId: vi.fn(async () => []),
+    findStoreIdByUserId: vi.fn(async () => "store-1"),
     updateByIdAndSellerId: vi.fn(async () => ({ id: "store-1" })),
     ...overrides,
   };
@@ -135,6 +136,9 @@ describe("StoreService", () => {
     await expect(service.isStoreOwnedBySeller("store-1", "seller-1")).resolves.toBe(true);
     await expect(service.getStoreBySellerId("seller-1")).resolves.toEqual([]);
     expect(repository.isStoreOwnedBySeller).toHaveBeenCalledWith("store-1", "seller-1");
+    await expect(service.getStoreIdBySellerId("seller-1")).resolves.toBe("store-1");
+    const missing = makeStoreService({ findStoreIdByUserId: vi.fn(async () => null) });
+    await expect(missing.service.getStoreIdBySellerId("seller-1")).rejects.toBeInstanceOf(StoreNotFoundError);
   });
 });
 

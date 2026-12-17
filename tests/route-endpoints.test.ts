@@ -48,6 +48,9 @@ async function buildRouteApp() {
       storeId === "store-1" && sellerId === "seller-1" ? { id: "store-1" } : null,
     ),
     isStoreOwnedBySeller: vi.fn(async (storeId: string, userId: string) => storeId === "store-1" && userId === "seller-1"),
+    getStoreIdBySellerId: vi.fn(async (userId: string) =>
+      userId === "22222222-2222-4222-8222-222222222222" ? "store-1" : null,
+    ),
   };
   StoreRoute(app, stub as any, stub as any, { prefix: "/api" });
   SellerRoute(app, stub as any, storeService as any, { prefix: "/api/seller" });
@@ -86,6 +89,7 @@ describe("Store service endpoint contract", () => {
       ["GET", "/api/admin/stores/:id"],
       ["POST", "/internal/seller-provisioning/stores"],
       ["GET", "/internal/stores/:storeId/ownership"],
+      ["GET", "/internal/users/:userId/store"],
     ];
     for (const [method, url] of expected) {
       expect(app.hasRoute({ method: method as any, url }), `${method} ${url}`).toBe(true);
@@ -231,6 +235,14 @@ describe("Store service endpoint contract", () => {
       headers: { "x-internal-service-token": INTERNAL_TOKEN },
     });
     expect(invalidQuery.statusCode).toBe(400);
+
+    const sellerStore = await app.inject({
+      method: "GET",
+      url: "/internal/users/22222222-2222-4222-8222-222222222222/store",
+      headers: { "x-internal-service-token": INTERNAL_TOKEN },
+    });
+    expect(sellerStore.statusCode).toBe(200);
+    expect(sellerStore.json()).toEqual({ storeId: "store-1" });
     await app.close();
   });
 
