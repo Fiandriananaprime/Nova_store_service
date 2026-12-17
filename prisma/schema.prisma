@@ -58,7 +58,7 @@ enum ReturnShippingPayer {
 }
 
 model SellerShippingSettings {
-  storeId              String              @id @map("store_id")
+  storeId              String              @id @map("store_id") @db.Uuid
   zone1                Decimal             @default(0) @db.Decimal(12, 2)
   zone2                Decimal             @default(0) @db.Decimal(12, 2)
   zone3                Decimal             @default(0) @db.Decimal(12, 2)
