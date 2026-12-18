@@ -59,3 +59,9 @@ Set `DATABASE_URL`, `PORT`, `SERVICE_VERSION`, and `GIT_COMMIT`. Configure `INTE
 ## CI
 
 GitHub Actions installs private npm dependencies, generates Prisma Client, compiles TypeScript, and runs tests. CI requires read access to the private NovaMarket packages.
+
+## Shared contracts
+
+- `@Fiandriananaprime/nova_api_type` is pinned to exact version `2.0.1`.
+- `@Fiandriananaprime/nova_grpc` is pinned to exact version `0.6.1`; canonical protobuf contracts live in `nova_grpc/proto`.
+- Verify with `npm test -- --run` and `npm run build`.
