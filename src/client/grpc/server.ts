@@ -1,7 +1,6 @@
 import grpc from "@grpc/grpc-js";
 import protoLoader from "@grpc/proto-loader";
 import { createRequire } from "node:module";
-import { fileURLToPath } from "node:url";
 import { categoryGrpcService } from "./category.service.js";
 import { categorySpecGrpcService } from "./category-spec.service.js";
 import { sellerDetailsGrpcService } from "./user-details.service.js";
@@ -14,12 +13,12 @@ export const startGrpcServer = async () => {
     const categoryGrpcObject = grpc.loadPackageDefinition(categoryPackageDefinition);
     const categoryPackage = categoryGrpcObject["category"] as any;
 
-    const categorySpecProtoPath = fileURLToPath(new URL("./proto/category-spec.proto", import.meta.url));
+    const categorySpecProtoPath = require.resolve("@Fiandriananaprime/nova_grpc/proto/category-spec.proto");
     const categorySpecPackageDefinition = await protoLoader.load(categorySpecProtoPath);
     const categorySpecGrpcObject = grpc.loadPackageDefinition(categorySpecPackageDefinition);
     const categorySpecPackage = categorySpecGrpcObject["categoryspec"] as any;
 
-    const userDetailsProtoPath = fileURLToPath(new URL("./proto/user-details.proto", import.meta.url));
+    const userDetailsProtoPath = require.resolve("@Fiandriananaprime/nova_grpc/proto/user-details.proto");
     const userDetailsPackageDefinition = await protoLoader.load(userDetailsProtoPath);
     const userDetailsGrpcObject = grpc.loadPackageDefinition(userDetailsPackageDefinition);
     const userDetailsPackage = userDetailsGrpcObject["userdetails"] as any;
